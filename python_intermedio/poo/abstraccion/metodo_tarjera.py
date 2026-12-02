@@ -1,0 +1,3 @@
+class Tarjeta(MetodoPago):
+    def pagar(self, monto):
+        return f"Pagado {monto} Bs con tarjeta"

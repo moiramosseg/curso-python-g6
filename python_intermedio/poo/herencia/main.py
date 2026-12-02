@@ -1,5 +1,5 @@
-from perro import Perro
-from gato import Gato
+from python_intermedio.poo.herencia.perro import Perro
+from python_intermedio.poo.herencia.gato import Gato
 
 def main():
     gaturro = Gato("Peluza", "Siames")
