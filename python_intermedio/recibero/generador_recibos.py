@@ -7,10 +7,13 @@ import csv
 import os
 from datetime import datetime
 
+from fpdf import FPDF  # librería externa: pip install fpdf2
+
 # ---------- Constantes ----------
 ARCHIVO_HISTORIAL = "ventas.csv"
 COLUMNAS = ["numero", "fecha", "unidades", "total"]
 ANCHO = 50  # ancho de las líneas del recibo
+NEGOCIO = "Kiosco del colegio"
 
 
 # ============================================================
@@ -126,6 +129,58 @@ def siguiente_numero(historial):
         mayor += 1
     return mayor + 1
 
+def texto_pdf(texto):
+    """La fuente Helvetica solo acepta letras latinas (á, ñ, ¿, °...).
+    Si aparece otro símbolo (por ejemplo un emoji), se cambia por '?'."""
+    return str(texto).encode("latin-1", "replace").decode("latin-1")
+
+
+def generar_recibo_pdf(numero, fecha, cliente, venta, total):
+    """Crea recibo_XXX.pdf con la misma información del recibo .txt.
+    Devuelve el nombre del archivo creado."""
+    nombre_archivo = f"recibo_{numero:03d}.pdf"
+    pdf = FPDF(format=(148, 210))  # A5 en mm: media hoja, tamaño de recibo
+    pdf.add_page()
+
+    # Encabezado
+    pdf.set_font("Helvetica", style="B", size=16)
+    pdf.cell(0, 9, texto_pdf(NEGOCIO), align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", size=11)
+    pdf.cell(0, 7, f"RECIBO N° {numero:03d}", align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 7, f"Fecha: {fecha}", new_x="LMARGIN", new_y="NEXT")
+    if cliente != "":
+        pdf.cell(0, 7, texto_pdf(f"Cliente: {cliente}"), new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(3)
+
+    # Tabla de productos: anchos de las 4 columnas (suman 128 mm)
+    anchos = [56, 18, 26, 28]
+    pdf.set_font("Helvetica", style="B", size=10)
+    pdf.set_fill_color(220, 230, 245)  # celeste claro
+    titulos = ["Producto", "Cant.", "P. unit.", "Subtotal"]
+    for i in range(4):
+        alineacion = "L" if i == 0 else "R"
+        pdf.cell(anchos[i], 8, titulos[i], border=1, align=alineacion, fill=True)
+    pdf.ln()
+
+    pdf.set_font("Helvetica", size=10)
+    for item in venta:
+        pdf.cell(anchos[0], 7, texto_pdf(item["producto"][:28]), border=1)
+        pdf.cell(anchos[1], 7, str(item["cantidad"]), border=1, align="R")
+        pdf.cell(anchos[2], 7, f"{item['precio']:.2f}", border=1, align="R")
+        pdf.cell(anchos[3], 7, f"{calcular_subtotal(item):.2f}", border=1, align="R")
+        pdf.ln()
+
+    # Fila del total
+    pdf.set_font("Helvetica", style="B", size=11)
+    pdf.cell(anchos[0] + anchos[1] + anchos[2], 8, "TOTAL Bs", border=1, align="R")
+    pdf.cell(anchos[3], 8, f"{total:.2f}", border=1, align="R")
+    pdf.ln(12)
+
+    pdf.set_font("Helvetica", style="I", size=11)
+    pdf.cell(0, 7, "¡Gracias por su compra!", align="C")
+
+    pdf.output(nombre_archivo)
+    return nombre_archivo
 
 # ============================================================
 #  Opciones del menú (una función por opción)
@@ -177,7 +232,7 @@ def quitar_producto(venta):
 
 
 def generar_recibo(venta, historial):
-    """Opción 4: crea el recibo .txt, lo registra en el historial y vacía la venta."""
+    """Opción 4: crea el recibo .txt y .pdf, lo registra en el historial y vacía la venta."""
     if len(venta) == 0:
         print("No hay productos en la venta. No se generó ningún recibo.")
         return
@@ -213,6 +268,9 @@ def generar_recibo(venta, historial):
         with open(nombre_archivo, "w", encoding="utf-8") as archivo:
             archivo.write("\n".join(lineas) + "\n")
 
+        # Ahora el mismo recibo en PDF
+        archivo_pdf = generar_recibo_pdf(numero, fecha, cliente, venta, total)
+
         registro = {"numero": numero, "fecha": fecha,
                     "unidades": unidades, "total": total}
         guardar_venta_en_csv(registro)
@@ -222,7 +280,7 @@ def generar_recibo(venta, historial):
         return
 
     venta.clear()  # venta vacía para el siguiente cliente
-    print(f"Recibo guardado en {nombre_archivo}")
+    print(f"Recibo guardado en {nombre_archivo} y {archivo_pdf}")
 
 
 def ver_historial(historial):
