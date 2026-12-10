@@ -1,0 +1,13 @@
+RECIBO N° 001
+Fecha: 07/12/2026 20:57
+Cliente: Gustavo
+--------------------------------------------------
+Producto             Cant.   P. unit.     Subtotal
+--------------------------------------------------
+Hojas Carpeta            1      38.50        38.50
+Estuche geometrico       2      27.00        54.00
+Colores                  1      20.00        20.00
+--------------------------------------------------
+TOTAL Bs                                    112.50
+
+¡Gracias por su compra!
