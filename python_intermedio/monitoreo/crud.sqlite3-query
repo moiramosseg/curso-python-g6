@@ -1,0 +1,17 @@
+-- database: /Users/moi6/Developer/cursos/curso-python-g6/monitoreo_signos.db
+
+--- lectura
+--SELECT * FROM tipo_persona
+
+-- Insertar datos
+--INSERT INTO tipo_persona (nombre, descripcion) 
+--values ("Autoridad", "Autoridades Educativas")
+
+--Eliminar
+--DELETE FROM tipo_persona where id=5
+
+--actualizar
+--UPDATE tipo_persona set nombre = 'Apoyo Escolar' where id = 4
+
+
+select * FROM tipo_persona ORDER BY nombre desc 
